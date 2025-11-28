@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Item Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>QR Item Tracker</h1>
+    <p>Tag, track, and recover your belongings with secure QR codes.</p>
+  </header>
+
+  <nav class="app-nav">
+    <button data-section="user-section" class="active">User</button>
+    <button data-section="items-section">Items</button>
+    <button data-section="lost-section">Lost Items</button>
+    <button data-section="messages-section">Messages</button>
+    <button data-section="dashboard-section">Dashboard</button>
+    <button data-section="reports-section">Monthly Report</button>
+  </nav>
+
+  <main>
+    <section id="user-section" class="app-section">
+      <h2>User Profile</h2>
+      <form id="user-form" class="card">
+        <div class="form-row">
+          <label for="userName">Name</label>
+          <input id="userName" type="text" required placeholder="Alex Doe">
+        </div>
+        <div class="form-row">
+          <label for="userEmail">Email</label>
+          <input id="userEmail" type="email" required placeholder="alex@example.com">
+        </div>
+        <div class="form-row">
+          <label for="userPhone">Phone</label>
+          <input id="userPhone" type="tel" required placeholder="+1 555 0100">
+        </div>
+        <button type="submit">Save Profile</button>
+      </form>
+      <div id="user-summary" class="card subtle-card">
+        <h3>Saved Profile</h3>
+        <p>No user saved yet.</p>
+      </div>
+    </section>
+
+    <section id="items-section" class="app-section hidden">
+      <h2>Items Inventory</h2>
+      <div class="two-column">
+        <form id="item-form" class="card">
+          <h3>Add Item</h3>
+          <div class="form-row">
+            <label for="itemName">Item Name</label>
+            <input id="itemName" type="text" required placeholder="Laptop, Backpack...">
+          </div>
+          <div class="form-row">
+            <label for="itemDescription">Description</label>
+            <textarea id="itemDescription" rows="2" required placeholder="Color, brand, unique marks..."></textarea>
+          </div>
+          <div class="form-row">
+            <label for="itemImage">Photo</label>
+            <input id="itemImage" type="file" accept="image/*">
+          </div>
+          <div class="form-row">
+            <label for="itemCategory">Category</label>
+            <select id="itemCategory">
+              <option>Electronics</option>
+              <option>Accessories</option>
+              <option>Documents</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <button type="submit">Tag Item &amp; Generate QR</button>
+        </form>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Active Items</h3>
+            <div class="actions">
+              <span id="cart-count" class="cart-count">Cart: 0</span>
+              <button id="clear-cart-btn" class="ghost">Clear Cart</button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Preview</th>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th>QR</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="items-table-body">
+                <tr>
+                  <td colspan="5" class="empty-state">No items tagged yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lost-section" class="app-section hidden">
+      <h2>Lost Items &amp; Recovery</h2>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Lost On</th>
+                <th>QR</th>
+                <th>Messages</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="lost-table-body">
+              <tr>
+                <td colspan="5" class="empty-state">No lost items.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="messages-section" class="app-section hidden">
+      <h2>Finder Secure Message</h2>
+      <div class="card">
+        <form id="message-form">
+          <div class="form-row">
+            <label for="messageItemCode">Item Code (scan result)</label>
+            <input id="messageItemCode" type="text" required placeholder="Paste QR data here">
+          </div>
+          <div class="form-row">
+            <label for="finderName">Finder Name</label>
+            <input id="finderName" type="text" required>
+          </div>
+          <div class="form-row">
+            <label for="finderContact">Finder Contact</label>
+            <input id="finderContact" type="text" required>
+          </div>
+          <div class="form-row">
+            <label for="finderMessage">Message to Owner</label>
+            <textarea id="finderMessage" rows="3" required></textarea>
+          </div>
+          <button type="submit">Send Secure Message</button>
+        </form>
+      </div>
+      <div class="card subtle-card">
+        <h3>Recent Messages</h3>
+        <ul id="messages-list">
+          <li class="empty-state">No messages yet.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="dashboard-section" class="app-section hidden">
+      <h2>Dashboard</h2>
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <p>Total Items</p>
+          <strong id="stat-total-items">0</strong>
+        </div>
+        <div class="stat-card">
+          <p>Lost Items</p>
+          <strong id="stat-lost-items">0</strong>
+        </div>
+        <div class="stat-card">
+          <p>Recovered Items</p>
+          <strong id="stat-recovered-items">0</strong>
+        </div>
+        <div class="stat-card">
+          <p>Messages</p>
+          <strong id="stat-messages">0</strong>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Lost Items Snapshot</h3>
+        <ul id="dashboard-lost-list" class="list">
+          <li class="empty-state">Nothing lost right now.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="reports-section" class="app-section hidden">
+      <h2>Monthly Lost Items Report</h2>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Lost Count</th>
+              </tr>
+            </thead>
+            <tbody id="reports-table-body">
+              <tr>
+                <td colspan="2" class="empty-state">No historical data.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>QR Item Tracker Prototype • Client-side only</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
