@@ -19,6 +19,12 @@ const cartCount = document.getElementById("cart-count");
 const lostTableBody = document.getElementById("lost-table-body");
 const messageForm = document.getElementById("message-form");
 const messagesList = document.getElementById("messages-list");
+const finderLanding = document.getElementById("finder-landing");
+const finderFormCard = document.getElementById("finder-form-card");
+const ownerMessagesCard = document.getElementById("owner-messages-card");
+const codeRow = document.getElementById("code-row");
+const openFinderFormBtn = document.getElementById("open-finder-form-btn");
+const finderItemSummary = document.getElementById("finder-item-summary");
 
 const statTotal = document.getElementById("stat-total-items");
 const statLost = document.getElementById("stat-lost-items");
@@ -27,6 +33,17 @@ const statMessages = document.getElementById("stat-messages");
 const dashboardLostList = document.getElementById("dashboard-lost-list");
 
 const reportsTableBody = document.getElementById("reports-table-body");
+
+const urlParams = new URLSearchParams(window.location.search);
+const finderItemIdFromUrl = urlParams.get("itemId");
+const finderMode = urlParams.get("mode") === "finder";
+
+if (openFinderFormBtn) {
+  openFinderFormBtn.addEventListener("click", () => {
+    finderLanding.classList.add("hidden");
+    finderFormCard.classList.remove("hidden");
+  });
+}
 
 const formatDate = (date) =>
   new Intl.DateTimeFormat("en", {
@@ -49,17 +66,64 @@ const fileToDataUrl = (file) =>
     reader.readAsDataURL(file);
   });
 
+const openPrintWindowForItem = (item) => {
+  const win = window.open("", "_blank", "width=400,height=500");
+  if (!win) return;
+  win.document.write(`
+    <html>
+      <head>
+        <title>Print QR - ${item.name}</title>
+        <style>
+          body { font-family: system-ui, sans-serif; text-align: center; padding: 2rem; }
+          h1 { font-size: 1.25rem; margin-bottom: 1.5rem; }
+          img { width: 260px; height: 260px; object-fit: contain; }
+        </style>
+      </head>
+      <body>
+        <h1>${item.name}</h1>
+        <img src="${item.qrUrl}" alt="QR for ${item.name}">
+        <script>
+          window.onload = function () {
+            window.print();
+          };
+        <\/script>
+      </body>
+    </html>
+  `);
+  win.document.close();
+};
+
 const setActiveSection = (sectionId) => {
   sections.forEach((section) => {
     section.classList.toggle("hidden", section.id !== sectionId);
   });
-  navButtons.forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.section === sectionId);
-  });
 };
 
 navButtons.forEach((btn) => {
-  btn.addEventListener("click", () => setActiveSection(btn.dataset.section));
+  btn.addEventListener("click", () => {
+    const sectionId = btn.dataset.section;
+
+    // Highlight only the button the user actually clicked
+    navButtons.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    setActiveSection(sectionId);
+
+    if (sectionId === "messages-section") {
+      const view = btn.dataset.view || "owner";
+      if (view === "finder") {
+        finderLanding.classList.remove("hidden");
+        finderFormCard.classList.remove("hidden");
+        ownerMessagesCard.classList.add("hidden");
+        codeRow.classList.remove("hidden");
+      } else {
+        finderLanding.classList.add("hidden");
+        finderFormCard.classList.add("hidden");
+        ownerMessagesCard.classList.remove("hidden");
+        codeRow.classList.remove("hidden");
+      }
+    }
+  });
 });
 
 userForm.addEventListener("submit", (event) => {
@@ -89,11 +153,9 @@ itemForm.addEventListener("submit", async (event) => {
   const file = document.getElementById("itemImage").files[0];
   const image = file ? await fileToDataUrl(file) : "";
   const id = generateId();
-  const qrData = JSON.stringify({
-    id,
-    owner: state.user.email,
-    name,
-  });
+  const qrData = `mailto:${state.user.email}?subject=${encodeURIComponent(
+    "Found your item"
+  )}&body=${encodeURIComponent(`Hi, I found your item: ${name}`)}`;
 
   const item = {
     id,
@@ -139,16 +201,15 @@ const renderItemsTable = () => {
 
   itemsTableBody.innerHTML = state.items
     .map((item) => {
-      const cartLabel = state.cart.has(item.id) ? "In Cart" : "Add to Cart";
       const cartDisabled =
         state.cart.has(item.id) || item.status === "lost" ? "disabled" : "";
       const actions = [
-        `<button data-action="cart" data-id="${item.id}" ${cartDisabled}>${cartLabel}</button>`,
+        `<button data-action="cart" data-id="${item.id}" class="icon-button" title="Add to Cart" ${cartDisabled}>🛒</button>`,
         item.status !== "lost"
-          ? `<button data-action="lost" data-id="${item.id}" class="ghost">Mark Lost</button>`
-          : `<button data-action="recover" data-id="${item.id}">Mark Recovered</button>`,
-        `<button data-action="edit" data-id="${item.id}" class="ghost">Edit</button>`,
-        `<button data-action="delete" data-id="${item.id}" class="ghost">Delete</button>`,
+          ? `<button data-action="lost" data-id="${item.id}" class="icon-button ghost" title="Mark as Lost">📌</button>`
+          : `<button data-action="recover" data-id="${item.id}" class="icon-button" title="Mark as Recovered">✔</button>`,
+        `<button data-action="edit" data-id="${item.id}" class="icon-button ghost" title="Edit Item">✏</button>`,
+        `<button data-action="delete" data-id="${item.id}" class="icon-button ghost" title="Delete Item">🗑</button>`,
       ].join("");
 
       return `
@@ -163,7 +224,10 @@ const renderItemsTable = () => {
             <p>${item.description}</p>
           </td>
           <td>${getStatusChip(item.status)}</td>
-          <td><img src="${item.qrUrl}" alt="QR for ${item.name}" class="qr-thumb"></td>
+          <td>
+            <img src="${item.qrUrl}" alt="QR for ${item.name}" class="qr-thumb">
+            <button data-action="print" data-id="${item.id}" class="icon-button ghost" title="Print QR">🖨</button>
+          </td>
           <td class="actions">${actions}</td>
         </tr>
       `;
@@ -191,6 +255,8 @@ const handleItemAction = (event) => {
   } else if (action === "recover") {
     item.status = "recovered";
     state.cart.delete(id);
+  } else if (action === "print") {
+    openPrintWindowForItem(item);
   } else if (action === "edit") {
     const updatedName = prompt("Update item name:", item.name);
     const updatedDesc = prompt("Update description:", item.description);
@@ -219,9 +285,15 @@ const renderLostTable = () => {
         <tr>
           <td>${item.name}<p>${item.description}</p></td>
           <td>${item.lostAt ? formatDate(item.lostAt) : "-"}</td>
-          <td><img src="${item.qrUrl}" alt="QR code" class="qr-thumb"></td>
+          <td>
+            <img src="${item.qrUrl}" alt="QR code" class="qr-thumb">
+            <button data-action="print" data-id="${item.id}" class="icon-button ghost" title="Print QR">🖨</button>
+            <p class="qr-hint">Scan this code to email the owner directly.</p>
+          </td>
           <td>${item.messages.length} message(s)</td>
-          <td><button data-action="recover" data-id="${item.id}">Mark Recovered</button></td>
+          <td>
+            <button data-action="recover" data-id="${item.id}" class="icon-button" title="Mark as Recovered">✔</button>
+          </td>
         </tr>
       `
     )
@@ -240,13 +312,19 @@ messageForm.addEventListener("submit", (event) => {
   const finderMessage = document.getElementById("finderMessage").value.trim();
 
   let itemIdFromCode = code;
-  try {
-    const parsed = JSON.parse(decodeURIComponent(code));
-    if (parsed?.id) {
-      itemIdFromCode = parsed.id;
+  if (finderMode && finderItemIdFromUrl) {
+    itemIdFromCode = finderItemIdFromUrl;
+  } else {
+    try {
+      // try to parse as URL and extract itemId query param
+      const maybeUrl = new URL(code);
+      const fromUrl = maybeUrl.searchParams.get("itemId");
+      if (fromUrl) {
+        itemIdFromCode = fromUrl;
+      }
+    } catch {
+      // ignore parse errors and fall back to raw code
     }
-  } catch {
-    // ignore parse errors and fall back to raw code
   }
 
   const targetItem = state.items.find((item) => item.id === itemIdFromCode);
@@ -273,13 +351,18 @@ messageForm.addEventListener("submit", (event) => {
 });
 
 const renderMessages = () => {
-  if (!state.messages.length) {
+  const relevant = state.messages.filter((msg) => {
+    const item = state.items.find((it) => it.id === msg.itemId);
+    return item && item.status === "lost";
+  });
+
+  if (!relevant.length) {
     messagesList.innerHTML =
       '<li class="empty-state">No messages yet.</li>';
     return;
   }
 
-  messagesList.innerHTML = state.messages
+  messagesList.innerHTML = relevant
     .map((msg) => {
       const item = state.items.find((it) => it.id === msg.itemId);
       return `
@@ -287,10 +370,34 @@ const renderMessages = () => {
           <strong>${item?.name ?? "Unknown Item"}</strong>
           <p>${msg.text}</p>
           <small>Finder: ${msg.finderName} • ${formatDate(msg.createdAt)}</small>
+          <div>
+            ${
+              msg.reply
+                ? `<p><strong>Your reply:</strong> ${msg.reply}</p>`
+                : `<button class="icon-button ghost" data-action="reply-message" data-id="${msg.id}" title="Respond to finder">↩</button>`
+            }
+          </div>
         </li>
       `;
     })
     .join("");
+
+  messagesList
+    .querySelectorAll('button[data-action="reply-message"]')
+    .forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const messageId = btn.dataset.id;
+        const msg = state.messages.find((m) => m.id === messageId);
+        if (!msg) return;
+        const reply = prompt(
+          "Type your response to the finder (this is stored locally for demo purposes):",
+          msg.reply || ""
+        );
+        if (!reply) return;
+        msg.reply = reply;
+        updateAllViews();
+      });
+    });
 };
 
 const renderDashboard = () => {
@@ -365,6 +472,29 @@ const updateAllViews = () => {
 };
 
 // Initial render
-setActiveSection("user-section");
 updateAllViews();
+
+if (finderMode && finderItemIdFromUrl) {
+  // Finder came from QR scan
+  setActiveSection("messages-section");
+  finderLanding.classList.remove("hidden");
+  finderFormCard.classList.add("hidden");
+  ownerMessagesCard.classList.add("hidden");
+  codeRow.classList.add("hidden");
+  const targetItem = state.items.find((item) => item.id === finderItemIdFromUrl);
+  if (!targetItem) {
+    alert(
+      "Item not found in this browser session. The owner may need to open this link on their device."
+    );
+  } else if (finderItemSummary) {
+    finderItemSummary.textContent = `You are viewing the contact page for: “${targetItem.name}”. Please leave your contact details so the owner can reach you.`;
+  }
+} else {
+  // Owner normal navigation
+  setActiveSection("user-section");
+  finderLanding.classList.add("hidden");
+  finderFormCard.classList.add("hidden");
+  ownerMessagesCard.classList.remove("hidden");
+  codeRow.classList.remove("hidden");
+}
 

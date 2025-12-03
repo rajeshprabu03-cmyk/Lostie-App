@@ -1,7 +1,7 @@
 :root {
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   color: #0f172a;
-  background: #f1f5f9;
+  background: radial-gradient(circle at top left, #e0f2fe 0, #f9fafb 40%, #e2e8f0 100%);
   line-height: 1.5;
 }
 
@@ -11,7 +11,7 @@
 
 body {
   margin: 0;
-  background: #f8fafc;
+  background: transparent;
   min-height: 100vh;
   color: #0f172a;
 }
@@ -64,10 +64,44 @@ textarea {
 }
 
 .app-header {
-  text-align: center;
-  padding: 2rem 1rem 1.5rem;
-  background: linear-gradient(135deg, #1e40af, #2563eb);
+  padding: 2.5rem 1rem 2rem;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.35), transparent 55%),
+    radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.25), transparent 45%),
+    linear-gradient(135deg, #0f172a, #1e3a8a);
   color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.brand {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.brand-mark {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  background: radial-gradient(circle at 0 0, #bfdbfe, #1d4ed8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.7);
+}
+
+.brand-text h1 {
+  margin-bottom: 0.25rem;
+}
+
+.brand-text p {
+  margin-bottom: 0;
+  opacity: 0.9;
 }
 
 .app-nav {
@@ -75,26 +109,34 @@ textarea {
   flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: center;
-  background: white;
-  padding: 1rem;
-  border-bottom: 1px solid #e2e8f0;
+  background: rgba(15, 23, 42, 0.7);
+  padding: 0.75rem 1rem 0.9rem;
   position: sticky;
   top: 0;
   z-index: 10;
+  backdrop-filter: blur(18px);
 }
 
 .app-nav button {
-  background: #e2e8f0;
-  color: #1e293b;
+  background: transparent;
+  color: #e5e7eb;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding-inline: 0.9rem;
+  font-size: 0.9rem;
 }
 
 .app-nav button.active {
-  background: #2563eb;
-  color: white;
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #bfdbfe;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.5);
 }
 
 main {
-  padding: 2rem clamp(1rem, 4vw, 4rem);
+  padding: 2.25rem clamp(1rem, 4vw, 4rem) 3rem;
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
 .app-section {
@@ -106,10 +148,13 @@ main {
 }
 
 .card {
-  background: white;
-  border-radius: 1rem;
-  padding: 1.25rem;
-  box-shadow: 0 10px 35px rgba(15, 23, 42, 0.05);
+  background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.85), rgba(241, 245, 249, 0.98));
+  border-radius: 1.1rem;
+  padding: 1.25rem 1.4rem;
+  box-shadow:
+    0 22px 45px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(16px);
 }
 
 .card-header {
@@ -130,9 +175,24 @@ main {
   color: #1e293b;
 }
 
+.icon-button {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 1rem;
+}
+
+.icon-button.ghost {
+  border-radius: 999px;
+}
+
 .subtle-card {
   border: 1px dashed #cbd5f5;
-  background: #f8fafc;
+  background: rgba(248, 250, 252, 0.95);
 }
 
 .form-row {
@@ -184,17 +244,26 @@ tbody tr:hover {
 }
 
 .item-preview {
-  width: 56px;
-  height: 56px;
-  border-radius: 0.75rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 0.9rem;
   object-fit: cover;
   border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
 }
 
 .qr-thumb {
   width: 70px;
   height: 70px;
   object-fit: contain;
+  filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.18));
+}
+
+.qr-hint {
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  color: #64748b;
+  white-space: nowrap;
 }
 
 .status-chip {
@@ -207,18 +276,18 @@ tbody tr:hover {
 }
 
 .status-chip.ready {
-  background: #ecfccb;
+  background: linear-gradient(to right, #ecfccb, #d9f99d);
   color: #3f6212;
 }
 
 .status-chip.lost {
-  background: #fee2e2;
-  color: #991b1b;
+  background: linear-gradient(to right, #fee2e2, #fecaca);
+  color: #b91c1c;
 }
 
 .status-chip.recovered {
-  background: #d1fae5;
-  color: #065f46;
+  background: linear-gradient(to right, #d1fae5, #a7f3d0);
+  color: #047857;
 }
 
 .dashboard-grid {
@@ -231,8 +300,8 @@ tbody tr:hover {
 .stat-card {
   padding: 1rem;
   border-radius: 0.85rem;
-  background: white;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  background: radial-gradient(circle at top left, #eff6ff, #e0f2fe);
+  box-shadow: 0 18px 35px rgba(15, 23, 42, 0.22);
   text-align: center;
 }
 

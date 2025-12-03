@@ -11,17 +11,23 @@
 </head>
 <body>
   <header class="app-header">
-    <h1>QR Item Tracker</h1>
-    <p>Tag, track, and recover your belongings with secure QR codes.</p>
+    <div class="brand">
+      <div class="brand-mark">QT</div>
+      <div class="brand-text">
+        <h1>QR Item Tracker</h1>
+        <p>Smart tags and QR codes to help your favorite things find their way back home.</p>
+      </div>
+    </div>
   </header>
 
   <nav class="app-nav">
-    <button data-section="user-section" class="active">User</button>
-    <button data-section="items-section">Items</button>
-    <button data-section="lost-section">Lost Items</button>
-    <button data-section="messages-section">Messages</button>
-    <button data-section="dashboard-section">Dashboard</button>
-    <button data-section="reports-section">Monthly Report</button>
+    <button data-section="user-section" class="active">👤 User</button>
+    <button data-section="items-section">🎒 Items</button>
+    <button data-section="lost-section">🧭 Lost Items</button>
+    <button data-section="messages-section" data-view="owner">💬 Messages</button>
+    <button data-section="messages-section" data-view="finder">🔎 Finder Page</button>
+    <button data-section="dashboard-section">📊 Dashboard</button>
+    <button data-section="reports-section">📅 Monthly Report</button>
   </nav>
 
   <main>
@@ -132,10 +138,22 @@
     </section>
 
     <section id="messages-section" class="app-section hidden">
-      <h2>Finder Secure Message</h2>
-      <div class="card">
+      <h2>Finder Messages About Your Lost Items</h2>
+
+      <!-- Finder landing page (opens from QR scan) -->
+      <div id="finder-landing" class="card">
+        <h3>We found a tag for one of your items</h3>
+        <p id="finder-item-summary">
+          A finder can use this page to contact the owner of a lost item.
+        </p>
+        <button id="open-finder-form-btn">I am the finder – contact the owner</button>
+      </div>
+
+      <!-- Finder form page -->
+      <div id="finder-form-card" class="card hidden">
+        <h3>Tell the owner how to reach you</h3>
         <form id="message-form">
-          <div class="form-row">
+          <div class="form-row" id="code-row">
             <label for="messageItemCode">Item Code (scan result)</label>
             <input id="messageItemCode" type="text" required placeholder="Paste QR data here">
           </div>
@@ -154,8 +172,11 @@
           <button type="submit">Send Secure Message</button>
         </form>
       </div>
-      <div class="card subtle-card">
+
+      <!-- Owner view (from Messages menu) -->
+      <div id="owner-messages-card" class="card subtle-card">
         <h3>Recent Messages</h3>
+        <p>These are messages from finders about your lost items. You can respond to them here.</p>
         <ul id="messages-list">
           <li class="empty-state">No messages yet.</li>
         </ul>

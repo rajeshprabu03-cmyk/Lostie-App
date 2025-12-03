@@ -20,3 +20,4 @@ Single-page HTML/CSS/JavaScript experience that lets users tag possessions with 
 
 > Data lives only for the current browser session; refresh clears everything. Use a lightweight static server such as `npx serve .` if you need CORS-friendly file loading for larger images.
 
+
